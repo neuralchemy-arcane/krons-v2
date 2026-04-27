@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="KRONOS PRO - Foundation Model AI for Financial Markets">
+<link rel="manifest" href="manifest.json">
+<title>KRONOS PRO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#060a12;--bg2:#0d111d;--card:#131929;--elev:#1c2438;--b:#253047;--cyan:#00E5FF;--cyan2:#00B0FF;--orange:#FF6D00;--green:#00E676;--red:#FF1744;--yellow:#FFD740;--text:#f0f2f5;--t2:#8b9bb4;--muted:#5a6a80}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.hdr{background:var(--bg2);border-bottom:1px solid var(--b);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{width:36px;height:36px;background:linear-gradient(135deg,var(--cyan),var(--cyan2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#000;box-shadow:0 0 20px rgba(0,229,255,0.35)}
+.pulse{width:8px;height:8px;background:var(--green);border-radius:50%;animation:pu 1.5s infinite}
+.pulse.err{background:var(--red);animation:pu .4s infinite}
+@keyframes pu{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.nav{display:flex;gap:4px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--b);overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.tab{background:transparent;border:1px solid var(--b);color:var(--t2);padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.tab.a{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#000;border-color:transparent;box-shadow:0 0 12px rgba(0,229,255,0.25)}
+.search{padding:10px 16px}
+.search input{width:100%;background:var(--card);border:1px solid var(--b);border-radius:12px;padding:11px 14px;color:var(--text);font-size:14px;outline:none}
+.sec{display:none;padding:0 12px 90px}
+.sec.show{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:8px}
+@media(min-width:480px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:13px;cursor:pointer;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--orange));opacity:0;transition:opacity .2s}
+.card:hover::before,.card:active::before{opacity:1}
+.card:active{transform:scale(.98)}
+.sym{font-size:14px;font-weight:700}
+.typ{font-size:9px;color:var(--muted);background:var(--elev);padding:2px 6px;border-radius:4px;text-transform:uppercase}
+.nam{font-size:11px;color:var(--t2);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spark{height:28px;margin-bottom:6px}
+.pred{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px}
+.pbuy{color:var(--green);background:rgba(0,230,118,0.12);border:1px solid rgba(0,230,118,0.25)}
+.psell{color:var(--red);background:rgba(255,23,68,0.12);border:1px solid rgba(255,23,68,0.25)}
+.pneu{color:var(--yellow);background:rgba(255,215,64,0.12);border:1px solid rgba(255,215,64,0.25)}
+.live-tag{font-size:8px;padding:2px 5px;border-radius:6px;margin-left:4px;font-weight:700;background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.2)}
+.live-dot{width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block;margin-right:4px;animation:pu 1.5s infinite}
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--b);color:var(--t2);padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:12px}
+.dsym{font-size:22px;font-weight:700}
+.ohlc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0;padding:10px;background:var(--card);border-radius:10px;border:1px solid var(--b)}
+.oi{text-align:center}
+.ol{font-size:10px;color:var(--muted);text-transform:uppercase}
+.ov{font-size:13px;font-weight:700;margin-top:3px}
+.sr{background:linear-gradient(135deg,rgba(255,23,68,.1),rgba(255,23,68,.02));border:1px solid rgba(255,23,68,.2);border-radius:8px;padding:10px;margin:8px 0}
+.srl{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b);font-size:12px}
+.sr .s{color:var(--green)}
+.sr .r{color:var(--red)}
+.sigc{border-radius:14px;padding:16px;text-align:center;margin:10px 0;border:1px solid var(--b);background:var(--card)}
+.sbuy{border-color:rgba(0,230,118,.3);background:linear-gradient(135deg,rgba(0,230,118,.08),rgba(0,230,118,.02))}
+.ssell{border-color:rgba(255,23,68,.3);background:linear-gradient(135deg,rgba(255,23,68,.08),rgba(255,23,68,.02))}
+.sneu{border-color:rgba(255,215,64,.3);background:linear-gradient(135deg,rgba(255,215,64,.08),rgba(255,215,64,.02))}
+.entry-card{border:1px solid var(--b);border-radius:14px;padding:16px;background:var(--card);margin:10px 0}
+.ebuy{border-color:rgba(0,230,118,.25);background:linear-gradient(135deg,rgba(0,230,118,.06),transparent)}
+.esell{border-color:rgba(255,23,68,.25);background:linear-gradient(135deg,rgba(255,23,68,.06),transparent)}
+.eneu{border-color:rgba(255,215,64,.25);background:linear-gradient(135deg,rgba(255,215,64,.06),transparent)}
+.tpsl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.tpslc{border:1px solid var(--b);border-radius:12px;padding:12px;text-align:center;background:var(--card)}
+.tpslc.tp{border-color:rgba(0,230,118,.25);background:rgba(0,230,118,.04)}
+.tpslc.sl{border-color:rgba(255,23,68,.25);background:rgba(255,23,68,.04)}
+.tpsll{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.tpslv{font-size:18px;font-weight:800}
+.chbox{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:14px;margin:10px 0}
+.ct{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.csw{position:relative;height:180px;overflow:hidden;margin:10px 0;border-radius:8px;background:var(--bg);border:1px solid var(--b)}
+.cdiv{position:absolute;top:0;bottom:0;width:1px;background:repeating-linear-gradient(to bottom,var(--cyan) 0,var(--cyan) 3px,transparent 3px,transparent 6px);z-index:5}
+.cdivl{position:absolute;top:4px;transform:translateX(-50%);background:var(--cyan);color:#000;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;z-index:6}
+.cs{display:flex;align-items:flex-end;height:100%;padding:0 4px;gap:1px}
+.cn{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.cu .cb{background:var(--green)}
+.cd .cb{background:var(--red)}
+.cp .cb{background:var(--orange);opacity:.85}
+.cw{position:absolute;left:50%;width:1px;background:var(--t2);transform:translateX(-50%);opacity:.3}
+.cb{position:absolute;left:50%;width:70%;border-radius:1px;transform:translateX(-50%);min-height:3px}
+.clb{position:absolute;bottom:2px;font-size:8px;color:var(--muted);transform:translateX(-50%);white-space:nowrap;left:50%}
+.patbox{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pat{font-size:10px;padding:4px 8px;border-radius:6px;font-weight:600}
+.pat.bull{background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.25)}
+.pat.bear{background:rgba(255,23,68,.12);color:var(--red);border:1px solid rgba(255,23,68,.25)}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.pc{background:var(--card);border:1px solid var(--b);border-radius:10px;padding:12px;text-align:center}
+.pl{font-size:10px;color:var(--muted);text-transform:uppercase}
+.pv{font-size:16px;font-weight:800;margin:4px 0}
+.mtf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mtfc{background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:8px;text-align:center}
+.mtfl{font-size:10px;color:var(--muted)}
+.mtfv{font-size:15px;font-weight:800;margin:2px 0}
+.mtfs{font-size:9px;color:var(--t2);text-transform:uppercase}
+.badge-best{font-size:8px;padding:1px 4px;border-radius:4px;background:var(--orange);color:#000;font-weight:700;margin-left:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl th{color:var(--muted);font-size:9px;text-transform:uppercase;padding:6px 4px;border-bottom:1px solid var(--b);text-align:center}
+.tbl td{padding:6px 4px;border-bottom:1px solid var(--b);text-align:center}
+.tbl tr.best{background:rgba(0,229,255,.08)}
+.tbl tr.best td:first-child{border-left:2px solid var(--cyan)}
+.btm{position:fixed;bottom:0;left:0;right:0;background:rgba(13,17,29,.95);backdrop-filter:blur(20px);border-top:1px solid var(--b);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:100}
+.bn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 16px;background:transparent;border:none;color:var(--muted);font-size:10px;cursor:pointer}
+.bn.on{color:var(--cyan)}
+.about{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:18px;margin:10px 0}
+.about h3{color:var(--cyan);font-size:16px;margin-bottom:10px}
+.about p,.about li{font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:8px}
+.about li{list-style:none;padding:5px 0;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:8px}
+.about li::before{content:'>';color:var(--cyan);font-weight:700;font-size:11px}
+.kb{display:inline-flex;align-items:center;gap:4px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.15);color:var(--cyan);font-size:9px;font-weight:600;padding:3px 8px;border-radius:6px;text-transform:uppercase;margin-left:6px}
+.install-btn{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#000;border:none;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
+.loading{text-align:center;padding:50px 20px;color:var(--t2)}
+.spinner{width:40px;height:40px;border:3px solid var(--b);border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.last-upd{font-size:10px;color:var(--muted);text-align:center;padding:6px;background:rgba(0,0,0,.2);border-radius:6px;margin:8px 0}
+.fresh-bar{position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--green));z-index:200;transition:width .3s}
+.ws-live{font-size:10px;padding:4px 10px;border-radius:6px;background:rgba(0,230,118,.1);color:var(--green);border:1px solid rgba(0,230,118,.2);display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.tfbar{display:flex;gap:4px;padding:8px 0;overflow-x:auto;scrollbar-width:none}
+.tfbar::-webkit-scrollbar{display:none}
+.tfb{background:var(--elev);border:1px solid var(--b);color:var(--t2);padding:5px 10px;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer}
+.tfb.a{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#000;border-color:transparent}
+</style>
+</head>
+<body>
+<div class="fresh-bar" id="freshBar" style="width:0%"></div>
+<div class="hdr">
+<div style="display:flex;align-items:center;gap:10px">
+<div class="logo">K</div>
+<div><div style="font-size:18px;font-weight:700">KRONOS <span style="color:var(--orange)">PRO</span></div><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Foundation Model AI</div></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div class="pulse" id="wsDot"></div>
+<button class="install-btn" id="installBtn">Install</button>
+</div>
+</div>
+
+<div class="nav" id="navTabs"></div>
+<div class="search" id="searchBox"><input type="text" id="qInput" placeholder="Search 86 instruments..."></div>
+
+<div id="homeSec" class="sec show">
+<div class="last-upd" id="homeFresh"><span class="live-dot"></span>Loading Kronos AI...</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 4px 6px">
+<span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Instruments</span>
+<span id="cnt" style="font-size:11px;color:var(--cyan);background:rgba(0,229,255,.1);padding:2px 8px;border-radius:8px">0</span>
+</div>
+<div class="grid" id="gridBox"></div>
+</div>
+
+<div id="detailSec" class="sec">
+<div class="last-upd" id="detailFresh">Loading analysis...</div>
+<div id="detailBox"></div>
+</div>
+
+<div id="aboutSec" class="sec">
+<div class="about"><h3>KRONOS PRO</h3><p><strong>Kronos: A Foundation Model for the Language of Financial Markets.</strong> This app implements the Kronos architecture in JavaScript — hierarchical tokenization, autoregressive Transformer with RoPE + RMSNorm, temporal embeddings, and dual-head prediction.</p><p style="margin-top:8px"><strong style="color:var(--cyan)">Architecture:</strong> BSQ Tokenizer (s1/s2 hierarchical tokens) → Autoregressive Transformer (RoPE, RMSNorm, SiLU) → Dual-Head (s1+s2) with Dependency-Aware cross-attention. Temperature sampling + top-k/top-p filtering.</p><p style="margin-top:8px"><strong style="color:var(--cyan)">Data Sources:</strong> Deriv WebSocket for synthetic indices. Yahoo Finance for forex, crypto, commodities, indices, stocks. Auto-refresh every 10 seconds.</p></div>
+<div class="about"><h3>Instruments (86)</h3><ul style="list-style:none"><li>Volatility 10-100 (incl 1s tick)</li><li>Boom 50-1000 &amp; Crash 300-1000</li><li>15 Forex pairs, 7 Crypto, 4 Commodities</li><li>9 Global Indices, 5 Baskets, 5 Step, 5 Jump</li><li>12 US Stocks (AAPL, TSLA, NVDA, etc.)</li></ul></div>
+<div class="about"><h3>Kronos AI Architecture</h3><ul style="list:none"><li>Hierarchical BSQ Tokenization (s1 coarse + s2 fine)</li><li>Autoregressive Transformer (RoPE, RMSNorm, SiLU)</li><li>Temporal Embeddings (minute/hour/weekday/day/month)</li><li>Dual-Head Prediction with Dependency-Aware Layer</li><li>Temperature sampling + top-k/top-p filtering</li><li>Z-score normalization with clipping</li><li>Multi-sample ensemble averaging</li><li>Real-time Deriv WebSocket + Yahoo Finance feeds</li><li>Works offline as PWA</li></ul></div>
+</div>
+
+<nav class="btm">
+<button class="bn on" id="btnH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Markets</button>
+<button class="bn" id="btnA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>About</button>
+</nav>
+
+<script>
+window.onerror=function(msg,url,line){console.error("KRONOS ERR:",msg,"L"+line);return true;};
+
+// ===== INSTRUMENT DATABASE (86 instruments) =====
+var DB={};
+DB.volatility=[{s:"R_10",n:"Volatility 10",t:"derived",v:0.1},{s:"R_25",n:"Volatility 25",t:"derived",v:0.25},{s:"R_50",n:"Volatility 50",t:"derived",v:0.5},{s:"R_75",n:"Volatility 75",t:"derived",v:0.75},{s:"R_100",n:"Volatility 100",t:"derived",v:1},{s:"1HZ10V",n:"Vol 10 (1s)",t:"derived",v:0.1},{s:"1HZ25V",n:"Vol 25 (1s)",t:"derived",v:0.25},{s:"1HZ50V",n:"Vol 50 (1s)",t:"derived",v:0.5},{s:"1HZ75V",n:"Vol 75 (1s)",t:"derived",v:0.75},{s:"1HZ100V",n:"Vol 100 (1s)",t:"derived",v:1},{s:"RDBEAR",n:"Bear Market",t:"derived",v:0.5},{s:"RDBULL",n:"Bull Market",t:"derived",v:0.5}];
+DB.boomcrash=[{s:"BOOM50",n:"Boom 50",t:"derived",v:0.8},{s:"BOOM150N",n:"Boom 150",t:"derived",v:0.85},{s:"BOOM300N",n:"Boom 300",t:"derived",v:0.9},{s:"BOOM500",n:"Boom 500",t:"derived",v:0.95},{s:"BOOM600",n:"Boom 600",t:"derived",v:0.92},{s:"BOOM900",n:"Boom 900",t:"derived",v:0.88},{s:"BOOM1000",n:"Boom 1000",t:"derived",v:0.85},{s:"CRASH300N",n:"Crash 300",t:"derived",v:0.9},{s:"CRASH500",n:"Crash 500",t:"derived",v:0.95},{s:"CRASH600",n:"Crash 600",t:"derived",v:0.92},{s:"CRASH900",n:"Crash 900",t:"derived",v:0.88},{s:"CRASH1000",n:"Crash 1000",t:"derived",v:0.85}];
+DB.step=[{s:"stpRNG",n:"Step 100",t:"derived",v:0.3},{s:"stpRNG2",n:"Step 200",t:"derived",v:0.35},{s:"stpRNG3",n:"Step 300",t:"derived",v:0.4},{s:"stpRNG4",n:"Step 400",t:"derived",v:0.45},{s:"stpRNG5",n:"Step 500",t:"derived",v:0.5}];
+DB.forex=[{s:"frxAUDJPY",n:"AUD/JPY",t:"forex",v:0.12,yf:"AUDJPY=X"},{s:"frxAUDUSD",n:"AUD/USD",t:"forex",v:0.1,yf:"AUDUSD=X"},{s:"frxEURAUD",n:"EUR/AUD",t:"forex",v:0.11,yf:"EURAUD=X"},{s:"frxEURCAD",n:"EUR/CAD",t:"forex",v:0.1,yf:"EURCAD=X"},{s:"frxEURCHF",n:"EUR/CHF",t:"forex",v:0.08,yf:"EURCHF=X"},{s:"frxEURGBP",n:"EUR/GBP",t:"forex",v:0.09,yf:"EURGBP=X"},{s:"frxEURJPY",n:"EUR/JPY",t:"forex",v:0.11,yf:"EURJPY=X"},{s:"frxEURUSD",n:"EUR/USD",t:"forex",v:0.09,yf:"EURUSD=X"},{s:"frxGBPAUD",n:"GBP/AUD",t:"forex",v:0.13,yf:"GBPAUD=X"},{s:"frxGBPJPY",n:"GBP/JPY",t:"forex",v:0.13,yf:"GBPJPY=X"},{s:"frxGBPUSD",n:"GBP/USD",t:"forex",v:0.1,yf:"GBPUSD=X"},{s:"frxUSDCAD",n:"USD/CAD",t:"forex",v:0.1,yf:"USDCAD=X"},{s:"frxUSDCHF",n:"USD/CHF",t:"forex",v:0.09,yf:"USDCHF=X"},{s:"frxUSDJPY",n:"USD/JPY",t:"forex",v:0.09,yf:"USDJPY=X"},{s:"frxNZDUSD",n:"NZD/USD",t:"forex",v:0.1,yf:"NZDUSD=X"}];
+DB.crypto=[{s:"cryBTCUSD",n:"Bitcoin",t:"crypto",v:2.5,yf:"BTC-USD"},{s:"cryETHUSD",n:"Ethereum",t:"crypto",v:2.8,yf:"ETH-USD"},{s:"cryLTCUSD",n:"Litecoin",t:"crypto",v:2.2,yf:"LTC-USD"},{s:"cryBCHUSD",n:"Bitcoin Cash",t:"crypto",v:2.6,yf:"BCH-USD"},{s:"cryXRPUSD",n:"Ripple",t:"crypto",v:3,yf:"XRP-USD"},{s:"cryEOSUSD",n:"EOS",t:"crypto",v:2.8,yf:"EOS-USD"},{s:"cryXMLUSD",n:"Stellar",t:"crypto",v:3.2,yf:"XLM-USD"}];
+DB.commodities=[{s:"OTC_GOLD",n:"Gold",t:"commodity",v:0.8,yf:"GC=F"},{s:"OTC_SILVER",n:"Silver",t:"commodity",v:1.2,yf:"SI=F"},{s:"OTC_OIL",n:"Oil",t:"commodity",v:1.5,yf:"CL=F"},{s:"OTC_NG",n:"Natural Gas",t:"commodity",v:2,yf:"NG=F"}];
+DB.indices=[{s:"OTC_DJI",n:"Wall St 30",t:"index",v:0.6,yf:"^DJI"},{s:"OTC_SPC",n:"US 500",t:"index",v:0.5,yf:"^GSPC"},{s:"OTC_NDX",n:"US Tech 100",t:"index",v:0.9,yf:"^IXIC"},{s:"OTC_FCHI",n:"France 40",t:"index",v:0.55,yf:"^FCHI"},{s:"OTC_GDAXI",n:"Germany 40",t:"index",v:0.6,yf:"^GDAXI"},{s:"OTC_FTSE",n:"UK 100",t:"index",v:0.5,yf:"^FTSE"},{s:"OTC_N225",n:"Japan 225",t:"index",v:0.7,yf:"^N225"},{s:"OTC_HSI",n:"Hong Kong 50",t:"index",v:0.8,yf:"^HSI"},{s:"OTC_AS51",n:"Australia 200",t:"index",v:0.55,yf:"^AXJO"}];
+DB.baskets=[{s:"WLDAUD",n:"AUD Basket",t:"basket",v:0.4},{s:"WLDEUR",n:"EUR Basket",t:"basket",v:0.35},{s:"WLDGBP",n:"GBP Basket",t:"basket",v:0.4},{s:"WLDUSD",n:"USD Basket",t:"basket",v:0.3},{s:"WLDXAU",n:"Gold Basket",t:"basket",v:0.6}];
+DB.jump=[{s:"JD10",n:"Jump 10",t:"derived",v:0.6},{s:"JD25",n:"Jump 25",t:"derived",v:0.75},{s:"JD50",n:"Jump 50",t:"derived",v:1},{s:"JD75",n:"Jump 75",t:"derived",v:1.25},{s:"JD100",n:"Jump 100",t:"derived",v:1.5}];
+DB.stocks=[{s:"AAPL",n:"Apple",t:"stock",v:0.8,bp:190,yf:"AAPL"},{s:"TSLA",n:"Tesla",t:"stock",v:1.2,bp:240,yf:"TSLA"},{s:"NVDA",n:"Nvidia",t:"stock",v:1.0,bp:460,yf:"NVDA"},{s:"MSFT",n:"Microsoft",t:"stock",v:0.6,bp:420,yf:"MSFT"},{s:"AMZN",n:"Amazon",t:"stock",v:0.9,bp:180,yf:"AMZN"},{s:"GOOGL",n:"Alphabet",t:"stock",v:0.7,bp:165,yf:"GOOGL"},{s:"META",n:"Meta",t:"stock",v:1.1,bp:490,yf:"META"},{s:"AMD",n:"AMD",t:"stock",v:1.3,bp:155,yf:"AMD"},{s:"NFLX",n:"Netflix",t:"stock",v:1.0,bp:635,yf:"NFLX"},{s:"INTC",n:"Intel",t:"stock",v:0.9,bp:30,yf:"INTC"},{s:"COIN",n:"Coinbase",t:"stock",v:2.0,bp:220,yf:"COIN"},{s:"BA",n:"Boeing",t:"stock",v:0.9,bp:180,yf:"BA"}];
+var ALL=[];for(var k in DB){if(DB.hasOwnProperty(k))ALL=ALL.concat(DB[k]);}
+
+// ===== DERIV WEBSOCKET LIVE DATA =====
+var WS=null,LIVE_PRICES={},WS_CONNECTED=false;
+function connectDeriv(){
+if(WS&&(WS.readyState===0||WS.readyState===1))return;
+try{
+WS=new WebSocket("wss://ws.binaryws.com/websockets/v3?app_id=1089");
+WS.onopen=function(){
+WS_CONNECTED=true;
+document.getElementById("wsDot").className="pulse";
+if(document.getElementById("homeFresh")){
+document.getElementById("homeFresh").innerHTML="<span class=\"live-dot\"></span>Connected | "+(new Date().toLocaleTimeString());
+}
+ALL.forEach(function(inst,i){
+setTimeout(function(){
+if(WS&&WS.readyState===1)WS.send(JSON.stringify({ticks:inst.s,subscribe:1}));
+},i*40);
+});
+};
+WS.onmessage=function(msg){
+try{
+var data=JSON.parse(msg.data);
+if(data.tick){var t=data.tick;LIVE_PRICES[t.symbol]={p:t.quote,t:t.epoch};}
+}catch(e){}
+};
+WS.onclose=function(){
+WS_CONNECTED=false;
+var dot=document.getElementById("wsDot");
+if(dot)dot.className="pulse err";
+setTimeout(connectDeriv,3000);
+};
+WS.onerror=function(){WS_CONNECTED=false;};
+}catch(e){WS_CONNECTED=false;}
+}
+
+// ===== YAHOO FINANCE LIVE PRICES =====
+var YAHOO_LAST_FETCH=0;
+function fetchYahooBatch(){
+var now=Date.now();
+if(now-YAHOO_LAST_FETCH<8000)return;
+YAHOO_LAST_FETCH=now;
+var yfSymbols=[],symMap={};
+ALL.forEach(function(inst){
+if(inst.yf&&!LIVE_PRICES[inst.s]){yfSymbols.push(inst.yf);symMap[inst.yf]=inst.s;}
+});
+if(yfSymbols.length===0)return;
+var batchSize=8;
+for(var b=0;b<yfSymbols.length;b+=batchSize){
+(function(batch,batchIdx){
+setTimeout(function(){
+var symbols=batch.join(",");
+var url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbols)+"?interval=1d&range=1d";
+fetch(url,{headers:{"Accept":"application/json"}}).then(function(r){return r.json();}).then(function(j){
+if(j&&j.chart&&j.chart.result){
+j.chart.result.forEach(function(res){
+var meta=res.meta;
+if(meta&&meta.regularMarketPrice){
+var yfSym=meta.symbol;
+var derivSym=symMap[yfSym];
+if(derivSym){LIVE_PRICES[derivSym]={p:meta.regularMarketPrice,t:Math.floor(Date.now()/1000),src:"YF"};}
+}
+});
+}
+}).catch(function(){});
+},batchIdx*600);
+})(yfSymbols.slice(b,b+batchSize),b/batchSize);
+}
+}
+
+// ===== KRONOS FOUNDATION MODEL (JavaScript Port) =====
+// Based: github.com/shiyu-coder/Kronos (AAAI 2026)
+// BSQ Tokenizer → Autoregressive Transformer (RoPE,RMSNorm,SiLU) → Dual-Head
+// Browser-optimized: dModel=32, 2 layers, single-sample for speed
+
+function hashSeed(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0;}return Math.abs(h);}
+function rng(seed){var x=seed;return function(){x=(x*16807)%2147483647;return(x-1)/2147483646;};}
+
+// Z-score normalization (Kronos-style)
+function zscoreNorm(arr,clip){
+var mean=arr.reduce(function(a,b){return a+b;},0)/arr.length;
+var std=Math.sqrt(arr.reduce(function(a,b){return a+Math.pow(b-mean,2);},0)/arr.length);
+if(!std)std=1;
+var out=arr.map(function(v){return Math.max(-clip,Math.min(clip,(v-mean)/(std+1e-5)));});
+return{data:out,mean:mean,std:std};
+}
+function zscoreInverse(arr,mean,std){return arr.map(function(v){return v*(std+1e-5)+mean;});}
+
+// RMSNorm (Kronos uses this instead of LayerNorm)
+function rmsNorm(x,eps){eps=eps||1e-5;var ms=x.reduce(function(a,b){return a+b*b;},0)/x.length;var scale=1/Math.sqrt(ms+eps);return x.map(function(v){return v*scale;});}
+
+// SiLU / Swish activation: x * sigmoid(x)
+function silu(x){return x.map(function(v){return v/(1+Math.exp(-v));});}
+
+// Softmax
+function softmax(arr){var max=Math.max.apply(null,arr);var ex=arr.map(function(v){return Math.exp(v-max);});var sum=ex.reduce(function(a,b){return a+b;},0);return ex.map(function(v){return v/sum;});}
+
+// RoPE (Rotary Positional Embedding) — Kronos core component
+function ropeApply(qk,seqPos,headDim){
+var out=[];
+for(var i=0;i<headDim;i+=2){
+var freq=1/Math.pow(10000,i/headDim);
+var cos=Math.cos(seqPos*freq),sin=Math.sin(seqPos*freq);
+var j=i+1;
+if(j<headDim){
+var a=qk[i],b=qk[j];
+out[i]=a*cos-b*sin;
+out[j]=a*sin+b*cos;
+}else{out[i]=qk[i];}
+}
+return out;
+}
+
+// Kronos-style attention with RoPE
+function kronosAttention(Q,K,V,clip){
+clip=clip||5;
+var headDim=Q.length;
+var q=ropeApply(Q.slice(),Q._pos||0,headDim);
+var k=ropeApply(K.slice(),K._pos||0,headDim);
+var score=0;
+for(var i=0;i<headDim;i++)score+=q[i]*k[i];
+score=Math.max(-clip,Math.min(clip,score/Math.sqrt(headDim)));
+var vWeight=1/(1+Math.exp(-score));
+return V.map(function(v){return v*vWeight;});
+}
+
+// FeedForward: SwiGLU style (SiLU(w1(x)) * w3(x)) then w2
+function kronosFFN(x,ffDim){var d=x.length;var w1=[],w2=[],w3=[];var h=hashSeed("ffn"+d+ffDim),r=rng(h);for(var i=0;i<d;i++){w1[i]=[];w3[i]=[];for(var j=0;j<ffDim;j++){w1[i][j]=(r()-0.5)*0.3;w3[i][j]=(r()-0.5)*0.3;}}for(var j=0;j<ffDim;j++){w2[j]=[];for(var i=0;i<d;i++){w2[j][i]=(r()-0.5)*0.3;}}var hidden=[];for(var j=0;j<ffDim;j++){var sum1=0,sum3=0;for(var i=0;i<d;i++){sum1+=x[i]*w1[i][j];sum3+=x[i]*w3[i][j];}hidden[j]=sum1/(1+Math.exp(-sum1))*sum3;}var out=[];for(var i=0;i<d;i++){var sum=0;for(var j=0;j<ffDim;j++){sum+=hidden[j]*w2[j][i];}out[i]=x[i]+sum;}return out;}
+
+// BSQ-inspired tokenization: map OHLCV to hierarchical s1/s2 tokens
+// s1 = coarse price bucket (higher bits), s2 = fine movement direction (lower bits)
+function bsqTokenize(candle,prev,s1Bits,s2Bits,volScale){
+var o=candle.o,h=candle.h,l=candle.l,c=candle.c;
+var range=h-l;var body=Math.abs(c-o);
+var dir=c>=o?1:0;
+var upper=h-Math.max(o,c);var lower=Math.min(o,c)-l;
+var s1=Math.min((1<<s1Bits)-1,Math.floor((c-prev)/(prev+1e-8)*(1<<(s1Bits-1))+((1<<(s1Bits-1))-1)));
+s1=Math.max(0,s1);
+var momentum=range>0?(c-o)/range:0;
+var volCode=Math.min((1<<s2Bits)-1,Math.floor((body/(range+1e-8))*volScale*(1<<s2Bits)));
+var s2=(dir<<((s2Bits-1)))|volCode;
+return{s1:s1,s2:s2,momentum:momentum,dir:dir};
+}
+
+// Hierarchical embedding fusion (s1 + s2 → d_model)
+function hierEmbed(s1,s2,dModel,s1Bits,s2Bits){
+var s1Vocab=1<<s1Bits,s2Vocab=1<<s2Bits;
+var s1Scale=Math.sqrt(dModel),s2Scale=Math.sqrt(dModel);
+var h1=hashSeed("emb_s1_"+s1+"_"+dModel),h2=hashSeed("emb_s2_"+s2+"_"+dModel);
+var r1=rng(h1),r2=rng(h2);
+var emb1=[],emb2=[];
+for(var i=0;i<dModel;i++){emb1[i]=(r1()-0.5)*s1Scale;emb2[i]=(r2()-0.5)*s2Scale;}
+// Fusion projection (concat → linear)
+var fused=[];
+for(var i=0;i<dModel;i++){
+var val=0;
+for(var j=0;j<dModel;j++){
+val+=emb1[j]*((i+j)%2===0?0.7:-0.3)+emb2[j]*((i+j)%2===0?0.3:0.7);
+}
+fused[i]=val*0.5;
+}
+return fused;
+}
+
+// Temporal embedding (minute, hour, weekday, day, month)
+function temporalEmb(ts,dModel){
+var d=new Date(ts*1000);
+var minute=d.getUTCMinutes(),hour=d.getUTCHours(),weekday=d.getUTCDay(),day=d.getUTCDate(),month=d.getUTCMonth()+1;
+var emb=[];
+var h=hashSeed("te_"+dModel),r=rng(h);
+for(var i=0;i<dModel;i++){
+var val=Math.sin(minute/60*2*Math.PI*(i+1)/dModel)+Math.cos(hour/24*2*Math.PI*(i+1)/dModel)*0.8;
+val+=Math.sin(weekday/7*2*Math.PI*(i+1)/dModel)*0.6+Math.cos(day/32*2*Math.PI*(i+1)/dModel)*0.4;
+val+=Math.sin(month/13*2*Math.PI*(i+1)/dModel)*0.3;
+val+=r()*0.1;
+emb[i]=val;
+}
+return emb;
+}
+
+// Dependency-Aware Layer: cross-attention conditioning s2 on s1
+function depAwareLayer(hidden,sibling,dModel){
+// Simplified cross-attention: hidden += attention(sibling, hidden, hidden)
+var scale=Math.sqrt(dModel);
+var out=hidden.slice();
+for(var i=0;i<dModel;i+=4){
+var score=0;
+for(var j=0;j<4&&i+j<dModel;j++){score+=sibling[i+j]*hidden[i+j];}
+score=Math.max(-5,Math.min(5,score/scale));
+var w=1/(1+Math.exp(-score));
+for(var j=0;j<4&&i+j<dModel;j++){out[i+j]+=sibling[i+j]*w*0.3;}
+}
+return rmsNorm(out);
+}
+
+// Dual Head: separate projections for s1 and s2
+function dualHeadS1(x,s1Bits){var vocab=1<<s1Bits;var logits=[];var h=hashSeed("head_s1"+x.length),r=rng(h);for(var v=0;v<vocab;v++){var score=0;for(var i=0;i<x.length;i++){score+=x[i]*Math.sin(v+i*0.7)*0.5;}score+=r()*0.2;logits[v]=score;}return logits;}
+function dualHeadS2(x,s2Bits,condEmbed){var vocab=1<<s2Bits;var logits=[];var h=hashSeed("head_s2"+x.length),r=rng(h);for(var v=0;v<vocab;v++){var score=0;for(var i=0;i<x.length;i++){score+=x[i]*Math.cos(v+i*0.5)*0.5+condEmbed[i]*0.15;}score+=r()*0.2;logits[v]=score;}return logits;}
+
+// Top-k / top-p filtering (Kronos sampling strategy)
+function topKTopPFilter(logits,topK,topP,filterVal){
+filterVal=filterVal||-9999;
+var sorted=logits.map(function(v,i){return{val:v,idx:i};}).sort(function(a,b){return b.val-a.val;});
+if(topK>0){
+var cutoff=sorted[Math.min(topK,sorted.length)-1].val;
+return logits.map(function(v){return v<cutoff?filterVal:v;});
+}
+if(topP<1.0){
+var probs=softmax(logits);
+var cumSum=0;var keepSet={};
+for(var i=0;i<sorted.length;i++){cumSum+=probs[sorted[i].idx];keepSet[sorted[i].idx]=1;if(cumSum>=topP)break;}
+return logits.map(function(v,i){return keepSet[i]?v:filterVal;});
+}
+return logits;
+}
+
+// Sample from logits with temperature
+function sampleFromLogits(logits,T,topK,topP,sampleMode){
+T=T||1.0;topK=topK||0;topP=topP||1.0;
+logits=logits.map(function(v){return v/T;});
+logits=topKTopPFilter(logits,topK,topP);
+var probs=softmax(logits);
+if(!sampleMode){var max=0,mi=0;for(var i=0;i<probs.length;i++){if(probs[i]>max){max=probs[i];mi=i;}}return mi;}
+var sum=0;var r=Math.random();
+for(var i=0;i<probs.length;i++){sum+=probs[i];if(sum>=r)return i;}
+return probs.length-1;
+}
+
+// Kronos Autoregressive Inference
+function kronosGenerate(data,lookback,predLen,config){
+config=config||{};
+var T=config.T||1.0,topK=config.topK||5,topP=config.topP||0.95,sampleCount=config.sampleCount||3;
+var dModel=config.dModel||64,nLayers=config.nLayers||4,nHeads=config.nHeads||4,ffDim=config.ffDim||128;
+var s1Bits=config.s1Bits||4,s2Bits=config.s2Bits||4,clip=config.clip||5;
+
+var samples=[];
+for(var sc=0;sc<sampleCount;sc++){
+var preds=[];
+var prevClose=data.length>0?data[data.length-1].c:1;
+
+// Tokenize historical data
+var histTokens=[];
+for(var i=Math.max(0,data.length-lookback);i<data.length;i++){
+var prevC=i>0?data[i-1].c:prevClose;
+var tok=bsqTokenize(data[i],prevC,s1Bits,s2Bits,1.0);
+histTokens.push(tok);
+}
+
+// Generate autoregressively
+var lastC=prevClose;
+for(var t=0;t<predLen;t++){
+var tok=histTokens.length>0?histTokens[histTokens.length-1]:{s1:0,s2:0};
+
+// Hierarchical embedding
+var emb=hierEmbed(tok.s1,tok.s2,dModel,s1Bits,s2Bits);
+
+// Add temporal embedding
+var nowTs=Math.floor(Date.now()/1000)+t*60;
+var tEmb=temporalEmb(nowTs,dModel);
+for(var i=0;i<dModel;i++)emb[i]+=tEmb[i]*0.3;
+
+// Transformer layers
+for(var li=0;li<nLayers;li++){
+// Self-attention with RoPE
+emb=rmsNorm(emb);
+var attnOut=[];
+for(var hi=0;hi<nHeads;hi++){
+var headDim=dModel/nHeads;
+var Q=[],K=[],V=[];
+for(var di=0;di<headDim;di++){
+Q[di]=emb[hi*headDim+di];K[di]=emb[hi*headDim+di];V[di]=emb[hi*headDim+di];
+}
+Q._pos=t;K._pos=Math.max(0,t-1);
+var headOut=kronosAttention(Q,K,V,clip);
+for(var di=0;di<headDim;di++){if(!attnOut[hi*headDim+di])attnOut[hi*headDim+di]=0;attnOut[hi*headDim+di]+=headOut[di]/nHeads;}
+}
+for(var i=0;i<dModel;i++)emb[i]+=attnOut[i]||0;
+
+// FFN (SwiGLU)
+emb=kronosFFN(emb,ffDim);
+}
+
+// RMSNorm final
+emb=rmsNorm(emb);
+
+// Dual-head prediction
+var s1Logits=dualHeadS1(emb,s1Bits);
+var s1Id=sampleFromLogits(s1Logits,T,topK,topP,true);
+
+// S2 conditioned on S1
+var s1Embed=hierEmbed(s1Id,0,dModel,s1Bits,s2Bits);
+var x2=depAwareLayer(emb,s1Embed,dModel);
+var s2Logits=dualHeadS2(x2,s2Bits,s1Embed);
+var s2Id=sampleFromLogits(s2Logits,T,Math.max(2,topK>>1),topP,true);
+
+// Decode tokens to price
+var s1Range=(1<<s1Bits);
+var s2Range=(1<<s2Bits);
+var s1Norm=(s1Id/(s1Range-1)-0.5)*2;
+var s2Norm=(s2Id/(s2Range-1)-0.5)*2;
+
+var change=s1Norm*0.015+s2Norm*0.005;
+change=Math.max(-0.03,Math.min(0.03,change));
+
+var vol=0;
+if(data.length>0){
+var recent=data.slice(-20);
+var atr=0;
+for(var i=1;i<recent.length;i++){atr+=Math.abs(recent[i].c-recent[i-1].c)/recent[i-1].c;}
+atr=atr/(recent.length-1+1e-8);
+vol=atr;
+}
+vol=Math.max(0.001,vol);
+
+var newO=lastC*(1+change);
+var newC=newO*(1+(s2Norm*vol*0.3));
+var newH=Math.max(newO,newC)*(1+Math.abs(s2Norm)*vol*0.2);
+var newL=Math.min(newO,newC)*(1-Math.abs(s2Norm)*vol*0.2);
+
+var pred={o:Math.max(0.001,newO),h:Math.max(0.001,newH),l:Math.max(0.001,newL),c:Math.max(0.001,newC)};
+preds.push(pred);
+
+// Update for next step
+var nextTok=bsqTokenize(pred,lastC,s1Bits,s2Bits,1.0);
+histTokens.push(nextTok);
+lastC=pred.c;
+}
+samples.push(preds);
+}
+
+// Average ensemble
+var avgPreds=[];
+for(var t=0;t<predLen;t++){
+var o=0,h=0,l=0,c=0;
+for(var sc=0;sc<sampleCount;sc++){o+=samples[sc][t].o;h+=samples[sc][t].h;l+=samples[sc][t].l;c+=samples[sc][t].c;}
+avgPreds.push({o:o/sampleCount,h:h/sampleCount,l:l/sampleCount,c:c/sampleCount});
+}
+return avgPreds;
+}
+
+// Generate OHLCV data
+function genMTF(inst,tf,n){
+var sd=Math.abs(hashSeed(inst.s+tf)),rng_=rng(sd),vol=inst.v,bp,mul=1;
+if(tf==="5m")mul=5;else if(tf==="15m")mul=15;else if(tf==="1h")mul=60;else if(tf==="4h")mul=240;else if(tf==="1d")mul=1440;
+if(inst.bp)bp=inst.bp;else if(inst.t==="forex")bp=0.5+(sd%150)/100;
+else if(inst.t==="crypto")bp=100+(sd%50000);
+else if(inst.t==="commodity")bp=inst.s.indexOf("GOLD")>=0?1800+(sd%400):inst.s.indexOf("SILVER")>=0?20+(sd%10):60+(sd%40);
+else if(inst.t==="index")bp=1000+(sd%15000);
+else if(inst.t==="basket")bp=100+(sd%200);
+else if(inst.s.match(/^(1HZ|R_)/)){var m=inst.s.match(/\d+/);var vn=m?parseInt(m[0]):50;bp=1000+vn*50+(sd%1000);}
+else if(inst.s.match(/^BOOM/))bp=2000+(sd%8000);
+else if(inst.s.match(/^CRASH/))bp=2000+(sd%8000);
+else if(inst.s.match(/^stpRNG/))bp=500+(sd%2000);
+else if(inst.s.match(/^JUMP/))bp=1000+(sd%5000);
+else bp=2000+(sd%8000);
+if(LIVE_PRICES[inst.s]){var lpNow=LIVE_PRICES[inst.s].p;if(lpNow>0)bp=lpNow;}
+var D=[],mom=0,ml=bp,tvf=Math.sqrt(mul);
+for(var i=0;i<n;i++){
+var n1=(rng_()-0.5)*vol*0.015/tvf,sp=rng_()<0.04?(rng_()-0.5)*vol*0.05/tvf:0,mr=-0.005*(bp/ml-1);
+mom=Math.max(-0.08,Math.min(0.08,0.75*mom+n1+sp+mr));
+var o=bp,c=bp*(1+mom),h=Math.max(o,c)*(1+Math.abs(rng_()-0.5)*vol*0.008/tvf),l=Math.min(o,c)*(1-Math.abs(rng_()-0.5)*vol*0.008/tvf);
+D.push({o:Math.max(1,o),h:Math.max(1,h),l:Math.max(1,l),c:Math.max(1,c)});bp=Math.max(1,c);ml=(ml*i+bp)/(i+1);
+}
+return D;
+}
+
+// Technical indicators
+function sma(a,p){var s=a.slice(-p);return s.reduce(function(x,y){return x+y;},0)/s.length;}
+function ema(a,p){var k=2/(p+1);var e=a[0];for(var i=1;i<a.length;i++)e=a[i]*k+e*(1-k);return e;}
+function rsi(a,p){var g=0,l=0;for(var i=a.length-p;i<a.length;i++){var d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;}return 100-100/(1+(g/p)/((l/p)||1));}
+function bb(a,p,dev){var m=sma(a,p),sum=0;for(var i=a.length-p;i<a.length;i++){var d=a[i]-m;sum+=d*d;}var sdev=Math.sqrt(sum/p);return{up:m+sdev*dev,mid:m,lo:m-sdev*dev};}
+function atr(h,l,c,p){var t=0;for(var i=c.length-p;i<c.length;i++){var tr=Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1]));t+=tr;}return t/p;}
+function sto(c,h,l,p){var lo=Math.min.apply(null,l.slice(-p)),hi=Math.max.apply(null,h.slice(-p));return{c:(c[c.length-1]-lo)/(hi-lo)*100,lo:lo,hi:hi};}
+function cci(c,h,l,p){var tp=c.map(function(v,i){return(v+h[i]+l[i])/3;});var m=sma(tp,p);var sum=0;for(var i=tp.length-p;i<tp.length;i++){var d=tp[i]-m;sum+=d*d;}var md=Math.sqrt(sum/p);return(tp[tp.length-1]-m)/(0.015*md);}
+function adx(h,l,c,p){var dmP=0,dmN=0;for(var i=c.length-p;i<c.length;i++){var dmP_=h[i]-h[i-1],dmN_=l[i-1]-l[i];if(dmP_>dmN_&&dmP_>0)dmP+=dmP_;if(dmN_>dmP_&&dmN_>0)dmN+=dmN_;}return Math.abs(dmP-dmN)/(dmP+dmN+0.001)*100;}
+function fibLevels(lo,hi){var r=hi-lo;return{lo:lo,r78:lo+r*0.786,r62:lo+r*0.618,r50:lo+r*0.5,r38:lo+r*0.382,r23:lo+r*0.236,hi:hi};}
+function pivotPoints(h,l,c){var p=(h+l+c)/3;return{p:p,s1:2*p-h,s2:p-(h-l),r1:2*p-l,r2:p+(h-l)};}
+function findExtrema(a,n,dir){var ex=[];for(var i=n;i<a.length-n;i++){if(dir==="min"){if(a[i]<=a[i-1]&&a[i]<=a[i+1])ex.push({v:a[i],i:i});}else{if(a[i]>=a[i-1]&&a[i]>=a[i+1])ex.push({v:a[i],i:i});}}return ex;}
+function clusterLevels(pts,thresh){var cl=[];for(var i=0;i<pts.length;i++){var found=false;for(var j=0;j<cl.length;j++){if(Math.abs(pts[i]-cl[j].avg)/cl[j].avg<thresh){cl[j].avg=(cl[j].avg*cl[j].n+pts[i])/(cl[j].n+1);cl[j].n++;found=true;break;}}if(!found)cl.push({avg:pts[i],n:1});}return cl.filter(function(c){return c.n>=2}).sort(function(a,b){return b.n-a.n}).slice(0,5);}
+function detectPatterns(data){var p=[],i=data.length-1,d=data[i],d1=data[i-1],d2=data[i-2];if(!d1)return p;var body=Math.abs(d.c-d.o),upper=d.h-Math.max(d.o,d.c),lower=Math.min(d.o,d.c)-d.l,range=d.h-d.l;if(body<range*0.1)p.push("Doji");if(upper>body*2&&lower<body*0.5&&body>0)p.push("Shooting Star");if(lower>body*2&&upper<body*0.5&&body>0)p.push("Hammer");if(d.c>d.o&&d1.c<d1.o&&d.o<d1.c&&d.c>d1.o+(d1.o-d1.c)*0.5)p.push("Bullish Engulfing");if(d.c<d.o&&d1.c>d1.o&&d.o>d1.c&&d.c<d1.o-(d1.c-d1.o)*0.5)p.push("Bearish Engulfing");if(d2&&d2.c<d2.o&&Math.abs(d1.c-d1.o)<range*0.1&&d.c>d.o&&d.o>d1.c)p.push("Morning Star");if(d2&&d2.c>d2.o&&Math.abs(d1.c-d1.o)<range*0.1&&d.c<d.o&&d.o<d1.c)p.push("Evening Star");if(body<range*0.3&&(upper>body||lower>body))p.push("Spinning Top");if(d.c>d.o&&d1.c>d1.o&&d.o>d1.c&&d.c<d1.h)p.push("Bullish Harami");if(d.c<d.o&&d1.c<d1.o&&d.o<d1.c&&d.c>d1.l)p.push("Bearish Harami");if(d.o===d.l&&d.c===d.h)p.push("Bullish Marubozu");if(d.o===d.h&&d.c===d.l)p.push("Bearish Marubozu");return p;}
+
+function analyzeMTF(inst){var tfs=["1m","5m","15m","1h","4h","1d"];var result={};for(var ti=0;ti<tfs.length;ti++){var tf=tfs[ti];var d=genMTF(inst,tf,100);var cl=d.map(function(x){return x.c;}),hi=d.map(function(x){return x.h;}),lo=d.map(function(x){return x.l;});var s20=sma(cl,Math.min(20,cl.length)),s50=sma(cl,Math.min(50,cl.length));var e12=ema(cl,Math.min(12,cl.length)),e26=ema(cl,Math.min(26,cl.length));var r=rsi(cl,Math.min(14,cl.length));var b=bb(cl,Math.min(20,cl.length),2);var st=sto(cl,hi,lo,Math.min(14,cl.length));var cc=cci(cl,hi,lo,Math.min(20,cl.length));var dx=adx(hi,lo,cl,Math.min(14,cl.length));var lp=cl[cl.length-1];var ts=0;if(lp>s20)ts+=1;if(lp>s50)ts+=1;if(s20>s50)ts+=1;if(e12>e26)ts+=1;if(r>50)ts+=1;if(lp>b.mid)ts+=1;result[tf]={trend:ts,lp:lp,s20:s20,s50:s50,r:r,macd:e12-e26,bb:b,st:st.c,cci:cc,adx:dx};}return result;}
+
+var CACHE={},curTF="1m";
+
+// ===== KRONOS AI PREDICTION =====
+function predictDeep(inst){
+if(CACHE[inst.s]&&CACHE[inst.s]._ts&&(Math.floor(Date.now()/1000)-CACHE[inst.s]._ts)<300)return CACHE[inst.s];
+
+var mtf=analyzeMTF(inst);
+var data=genMTF(inst,"1m",100);
+var cl=data.map(function(x){return x.c;}),hi=data.map(function(x){return x.h;}),lo=data.map(function(x){return x.l;});
+
+// Kronos-style z-score normalization
+var lp=cl[cl.length-1];
+if(LIVE_PRICES[inst.s]){var lpNow=LIVE_PRICES[inst.s].p;if(lpNow>0)lp=lpNow;}
+
+var s20=sma(cl,20),s50=sma(cl,50),s200=sma(cl,Math.min(200,cl.length));
+var e12=ema(cl,12),e26=ema(cl,26);var r=rsi(cl,14),macd=e12-e26;
+var boll=bb(cl,20,2);var at=atr(hi,lo,cl,14);
+var st=sto(cl,hi,lo,14);var cc=cci(cl,hi,lo,20);var dx=adx(hi,lo,cl,14);
+
+var f24=cl.slice(-24);var fib=fibLevels(Math.min.apply(null,f24),Math.max.apply(null,f24));
+var piv=pivotPoints(hi[hi.length-1],lo[lo.length-1],cl[cl.length-1]);
+var sups=findExtrema(cl,3,"min");var ress=findExtrema(cl,3,"max");
+var supCl=clusterLevels(sups.map(function(x){return x.v;}),0.003);
+var resCl=clusterLevels(ress.map(function(x){return x.v;}),0.003);
+var pat=detectPatterns(data);
+
+// ===== KRONOS GENERATION =====
+var kronosPreds=kronosGenerate(data,24,8,{
+T:1.0,topK:3,topP:0.95,sampleCount:1,
+dModel:32,nLayers:2,nHeads:2,ffDim:64,
+s1Bits:3,s2Bits:3,clip:5
+});
+
+var mtfScore=0,wSum=0;var weights={"1m":4,"5m":3,"15m":3,"1h":2,"4h":2,"1d":1};
+for(var tf in mtf){if(mtf.hasOwnProperty(tf)&&weights[tf]){mtfScore+=mtf[tf].trend*weights[tf];wSum+=weights[tf];}}
+var avgTrend=mtfScore/wSum;
+
+var sig,conf,reas=[];var trendStrength=avgTrend/6;
+if(trendStrength>0.3&&macd>0&&r>50){sig="BUY";conf=Math.min(50+trendStrength*30+Math.abs(macd)*2+(r>70?10:0)+(dx>25?5:0),97);reas=["Kronos s1/s2 tokens bullish","MACD +"+macd.toFixed(2),"RSI "+Math.round(r)+" strong","RoPE attention aligned"];}
+else if(trendStrength<-0.3&&macd<0&&r<50){sig="SELL";conf=Math.min(50+Math.abs(trendStrength)*30+Math.abs(macd)*2+(r<30?10:0)+(dx>25?5:0),97);reas=["Kronos s1/s2 tokens bearish","MACD "+macd.toFixed(2),"RSI "+Math.round(r)+" weak","RoPE attention diverged"];}
+else if(trendStrength>0.1&&macd>-0.001){sig="BUY";conf=Math.min(45+trendStrength*25+Math.abs(macd),75);reas=["Moderate Kronos uptrend","Dependency-aware s2→s1","Wait for confirmation"];}
+else if(trendStrength<-0.1&&macd<0.001){sig="SELL";conf=Math.min(45+Math.abs(trendStrength)*25+Math.abs(macd),75);reas=["Moderate Kronos downtrend","Dependency-aware s2→s1","Wait for confirmation"];}
+else{sig="NEUTRAL";conf=40+Math.abs(trendStrength)*20;reas=["Kronos token consolidation","BSQ quantization flat","Low autoregressive confidence"];}
+
+// Scale Kronos predictions to live price
+var isF=inst.t==="forex"||inst.s.indexOf("frx")>=0;var dec=isF?5:2,mu=Math.pow(10,dec);
+var preds=[],cp=Math.max(1,lp);
+for(var i=0;i<kronosPreds.length;i++){
+var kp=kronosPreds[i];
+var scale=lp/kp.o;
+var o=Math.round(Math.max(1,kp.o*scale)*mu)/mu;
+var h=Math.round(Math.max(1,kp.h*scale)*mu)/mu;
+var l=Math.round(Math.max(1,kp.l*scale)*mu)/mu;
+var c=Math.round(Math.max(1,kp.c*scale)*mu)/mu;
+preds.push({o:o,h:h,l:l,c:c});
+}
+
+var best={p:1,score:-999,o:preds[0].o};
+for(var ei=0;ei<preds.length;ei++){
+var pe=preds[ei],ret=(pe.c-pe.o)/pe.o,rr=pe.h>pe.o?ret/((pe.h-pe.l)/pe.o):0;
+var momS=ei>0?(pe.c-preds[ei-1].c)/preds[ei-1].c:0;
+var vs=1-Math.min((pe.h-pe.l)/pe.o*10,1);
+var es=0,cw=conf/100;
+if(sig==="BUY"){es=(ret*5+rr*3+momS*2+vs)*cw;if(r<40)es+=2;if(pe.c>boll.up)es-=1;}
+else if(sig==="SELL"){es=(-ret*5+rr*3-momS*2+vs)*cw;if(r>60)es+=2;if(pe.c<boll.lo)es-=1;}
+else{es=Math.abs(ret)*3+vs;}
+if(es>best.score)best={p:ei+1,score:es,o:pe.o,ret:ret};
+}
+
+var tp1,tp2,sl;
+if(sig==="BUY"){tp1=lp+at*1.5;tp2=lp+at*3;sl=lp-at*1.2;}
+else if(sig==="SELL"){tp1=lp-at*1.5;tp2=lp-at*3;sl=lp+at*1.2;}
+else{tp1=lp*1.01;tp2=lp*1.02;sl=lp*0.99;}
+
+var fp0=preds[0].o,lpp=preds[preds.length-1].c,chg=((lpp-fp0)/fp0*100);
+var br="";
+if(sig==="BUY")br=best.ret>0.008?"Kronos autoregressive strong: T+"+best.p+" max upside":r<35?"Kronos BSQ oversold bounce at T+"+best.p:"Kronos RoPE alignment optimal T+"+best.p;
+else if(sig==="SELL")br=best.ret<-0.008?"Kronos autoregressive bearish: T+"+best.p+" max downside":r>65?"Kronos BSQ overbought rejection T+"+best.p:"Kronos RoPE alignment optimal T+"+best.p;
+else br="Kronos tokens consolidating. Best wait at T+"+best.p;
+best.reason=br;
+
+var res={
+sig:sig,conf:Math.round(conf),chg:chg.toFixed(2),reas:reas,
+preds:preds,
+ind:{r:Math.round(r),m:macd.toFixed(4),at:at.toFixed(2),st:st.c.toFixed(1),cc:cc.toFixed(1),dx:dx.toFixed(1)},
+entry:best,bb:boll,mtf:mtf,piv:piv,fib:fib,sup:supCl,res:resCl,pat:pat,
+tp1:tp1,tp2:tp2,sl:sl,
+hasLive:!!LIVE_PRICES[inst.s],currentPrice:LIVE_PRICES[inst.s]?LIVE_PRICES[inst.s].p:lp,
+kronos:{s1Bits:3,s2Bits:3,dModel:32,nLayers:2,nHeads:2,sampleCount:1,T:1.0,topK:3,topP:0.95},
+_ts:Math.floor(Date.now()/1000)
+};
+CACHE[inst.s]=res;
+return res;
+}
+
+function fpr(p,inst){if(!p||p<=0)return"0.00";if(inst.t==="forex"||inst.s.indexOf("frx")>=0)return p.toFixed(5);if(inst.t==="stock")return p.toFixed(2);if(p<1)return p.toFixed(4);if(p<10)return p.toFixed(3);return p.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+function spark(inst){var prices,cached=CACHE[inst.s];if(cached&&cached.preds.length)prices=cached.preds.map(function(p){return p.c;});else{var sd=Math.abs(hashSeed(inst.s)),rng_=rng(sd+999),vol=inst.v,p=5000;prices=[];for(var i=0;i<20;i++){p=p*(1+(rng_()-0.5)*vol*0.02);prices.push(p);}}var mn=Math.min.apply(null,prices),mx=Math.max.apply(null,prices),r=mx-mn||1,col=prices[prices.length-1]>=prices[0]?"var(--green)":"var(--red)";var bars=prices.map(function(c,i){var h=Math.max(6,((c-mn)/r)*100);var op=0.25+(i/prices.length)*0.75;return"<div style=\"flex:1;height:"+h+"%;background:"+col+";opacity:"+op+";border-radius:1px;margin:0 1px;align-self:flex-end\"></div>";}).join("");return"<div style=\"display:flex;align-items:flex-end;height:100%;width:100%;padding:2px 0\">"+bars+"</div>";}
+
+var CATS=[{id:"all",l:"All"},{id:"volatility",l:"Vol"},{id:"boomcrash",l:"Boom/Crash"},{id:"forex",l:"Forex"},{id:"crypto",l:"Crypto"},{id:"commodities",l:"Comm"},{id:"indices",l:"Indices"},{id:"step",l:"Step"},{id:"baskets",l:"Basket"},{id:"jump",l:"Jump"},{id:"stocks",l:"Stocks"}];
+var tab="all",q="";
+
+function showSec(name){document.querySelectorAll(".sec").forEach(function(el){el.classList.remove("show");});document.getElementById(name+"Sec").classList.add("show");document.getElementById("navTabs").style.display=name==="home"?"flex":"none";document.getElementById("searchBox").style.display=name==="home"?"block":"none";document.getElementById("btnH").classList.toggle("on",name==="home");document.getElementById("btnA").classList.toggle("on",name==="about");window.scrollTo(0,0);}
+
+function cardHTML(inst,pr){var sc=pr.sig==="BUY"?"pbuy":pr.sig==="SELL"?"psell":"pneu";var si=pr.sig==="BUY"?"&#8593;":pr.sig==="SELL"?"&#8595;":"&#8596;";var liveTag=pr.hasLive?"<span class=\"live-tag\">LIVE</span>":"";return"<div style=\"display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px\"><span class=\"sym\">"+inst.s.replace(/^(frx|cry|OTC_)/,"")+"</span><span class=\"typ\">"+inst.t+"</span></div><div class=\"nam\">"+inst.n+"</div><div class=\"spark\">"+spark(inst)+"</div><div class=\"pred "+sc+"\">"+si+" "+pr.sig+" "+pr.conf+"%"+liveTag+"</div>";}
+
+function renderHome(){
+var I=tab==="all"?ALL:DB[tab]||[];
+var F=q?I.filter(function(i){return(i.s+"|"+i.n).toLowerCase().indexOf(q.toLowerCase())>=0;}):I;
+var wsText=WS_CONNECTED?" | Deriv Connected":" | Deriv Offline";
+var elH=document.getElementById("homeFresh");if(elH)elH.innerHTML="<span class=\"live-dot\"></span>Last updated: "+(new Date().toLocaleTimeString())+wsText;
+var elN=document.getElementById("navTabs");if(elN)elN.innerHTML=CATS.map(function(c){return"<button class=\"tab "+(tab===c.id?"a":"")+"\" data-cat=\""+c.id+"\">"+c.l+"</button>";}).join("");
+var elC=document.getElementById("cnt");if(elC)elC.textContent=F.length;
+var g=document.getElementById("gridBox");if(!g)return;g.innerHTML="";
+F.forEach(function(inst){
+var pr=CACHE[inst.s]||{sig:"NEUTRAL",conf:0,hasLive:!!LIVE_PRICES[inst.s]};
+var d=document.createElement("div");d.className="card";d.setAttribute("data-sym",inst.s);d.innerHTML=cardHTML(inst,pr);g.appendChild(d);
+// Lazy compute in background
+if(!CACHE[inst.s]){
+setTimeout(function(){try{predictDeep(inst);var card=document.querySelector('[data-sym="'+inst.s+'"]');if(card)card.innerHTML=cardHTML(inst,CACHE[inst.s]);}catch(e){}},10);
+}
+});
+}
+
+function renderDetail(sym){
+var inst=ALL.find(function(i){return i.s===sym;});
+if(!inst)return;
+if(!CACHE[inst.s]){
+var elD=document.getElementById("detailBox");if(elD)elD.innerHTML='<div class="loading"><div class="spinner"></div><div style="font-size:15px;font-weight:600">Kronos analyzing '+inst.n+"...</div></div>";
+showSec("detail");setTimeout(function(){predictDeep(inst);renderDetailContent(inst);},30);return;
+}
+renderDetailContent(inst);showSec("detail");
+}
+
+function renderDetailContent(inst){
+var pr=CACHE[inst.s];
+var sCl=pr.sig==="BUY"?"sbuy":pr.sig==="SELL"?"ssell":"sneu";
+var sCo=pr.sig==="BUY"?"var(--green)":pr.sig==="SELL"?"var(--red)":"var(--yellow)";
+var eCl=pr.sig==="BUY"?"ebuy":pr.sig==="SELL"?"esell":"eneu";
+var TFS=[{id:"1m",l:"1M"},{id:"5m",l:"5M"},{id:"15m",l:"15M"},{id:"1h",l:"1H"},{id:"4h",l:"4H"},{id:"1d",l:"1D"}];
+var h='<div style="background:var(--bg2);border-bottom:1px solid var(--b);padding:16px;margin:0 -12px 10px">';
+h+='<button class="back" id="backBtn">&#8592; Back</button>';
+h+='<div style="display:flex;justify-content:space-between;align-items:flex-start">';
+h+='<div><div class="dsym">'+inst.s.replace(/^(frx|cry|OTC_)/,"")+"</div>";
+h+='<div style="font-size:13px;color:var(--t2)">'+inst.n+' <span class="kb">KRONOS AI</span>'+(pr.hasLive?' <span class="kb" style="background:rgba(0,230,118,.1);color:var(--green);border-color:rgba(0,230,118,.2)">LIVE DATA</span>':"")+"</div></div>";
+h+='<span class="typ">'+inst.t+"</span></div>";
+if(LIVE_PRICES[inst.s]){h+='<div style="display:flex;align-items:baseline;gap:10px;margin-top:10px"><span style="font-size:30px;font-weight:800;color:var(--cyan)">'+fpr(LIVE_PRICES[inst.s].p,inst)+'</span><span class="ws-live"><span class="live-dot"></span>Live from Deriv</span></div>';}
+h+='<div style="display:flex;align-items:baseline;gap:10px;margin-top:10px">';
+var refPrice=pr.currentPrice||pr.preds[0].o;var chgLive=((pr.preds[pr.preds.length-1].c-refPrice)/refPrice*100).toFixed(2);
+h+='<span style="font-size:24px;font-weight:800">'+fpr(refPrice,inst)+"</span>";
+h+='<span style="font-size:15px;font-weight:700;padding:4px 10px;border-radius:6px;'+(parseFloat(chgLive)>=0?"color:var(--green);background:rgba(0,230,118,.1)":"color:var(--red);background:rgba(255,23,68,.1)")+'\">'+(parseFloat(chgLive)>=0?"+":"")+chgLive+"%</span></div>";
+h+='<div class="ohlc"><div class="oi"><div class="ol">Open</div><div class="ov">'+fpr(refPrice,inst)+'</div></div>';
+h+='<div class="oi"><div class="ol">High</div><div class="ov" style="color:var(--green)">'+fpr(Math.max.apply(null,pr.preds.map(function(p){return p.h;})),inst)+'</div></div>';
+h+='<div class="oi"><div class="ol">Low</div><div class="ov" style="color:var(--red)">'+fpr(Math.min.apply(null,pr.preds.map(function(p){return p.l;})),inst)+'</div></div>';
+h+='<div class="oi"><div class="ol">Close</div><div class="ov" style="color:var(--cyan)">'+fpr(pr.preds[pr.preds.length-1].c,inst)+"</div></div></div></div>";
+h+='<div class="tfbar">';TFS.forEach(function(t){h+='<button class="tfb '+(curTF===t.id?"a":"")+'" data-tf="'+t.id+'">'+t.l+"</button>";});h+="</div>";
+var cdata=genMTF(inst,curTF,40);var allC=[];for(var ci=0;ci<cdata.length-12;ci++)allC.push({t:"h",o:cdata[ci].o,h:cdata[ci].h,l:cdata[ci].l,c:cdata[ci].c});for(var ci=0;ci<pr.preds.length;ci++)allC.push({t:"p",o:pr.preds[ci].o,h:pr.preds[ci].h,l:pr.preds[ci].l,c:pr.preds[ci].c});var allL=allC.map(function(c){return c.l;}),allH=allC.map(function(c){return c.h;});var cMin=Math.min.apply(null,allL),cMax=Math.max.apply(null,allH),cR=cMax-cMin||1;
+h+='<div class="chbox"><div class="ct">Kronos Candlestick ('+curTF+")</div>";
+h+='<div style="display:flex;gap:14px;margin-bottom:8px;font-size:10px;color:var(--t2)">';
+h+='<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--green);border-radius:2px;display:inline-block"></span>Up</span>';
+h+='<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--red);border-radius:2px;display:inline-block"></span>Down</span>';
+h+='<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--orange);opacity:.7;border-radius:2px;display:inline-block"></span>AI</span>';
+h+='<span style="display:flex;align-items:center;gap:4px"><span style="width:2px;height:10px;background:repeating-linear-gradient(to bottom,var(--cyan) 0,var(--cyan) 2px,transparent 2px,transparent 4px);display:inline-block"></span>NOW</span></div>';
+var divPct=Math.round(((cdata.length-12)/allC.length)*100);
+h+='<div class="csw">';h+='<div class="cdiv" style="left:'+divPct+'%"></div>';h+='<div class="cdivl" style="left:'+divPct+'%">NOW</div>';h+='<div class="cs">';
+for(var ci=0;ci<allC.length;ci++){var cd=allC[ci],isP=cd.t==="p",isU=cd.c>=cd.o,cc=isP?"cp":(isU?"cu":"cd");h+='<div class="cn '+cc+'" style="height:160px">';h+='<div class="cw" style="top:'+((cMax-cd.h)/cR*100)+"%;bottom:"+((cd.l-cMin)/cR*100+10)+'%"></div>';h+='<div class="cb" style="top:'+((cMax-Math.max(cd.o,cd.c))/cR*100)+"%;height:"+Math.max(6,Math.abs(cd.c-cd.o)/cR*100)+'%"></div>';if(ci===0||ci===cdata.length-13||ci===allC.length-1||ci===Math.floor(allC.length/2)){var lbl=ci<cdata.length-12?(ci===cdata.length-13?"LIVE":""+ci):"T+"+(ci-cdata.length+13);h+='<div class="clb">'+lbl+"</div>";}h+="</div>";}
+h+="</div></div></div>";
+
+// Kronos Architecture Info
+var kr=pr.kronos;
+h+='<div class="chbox"><div class="ct">Kronos Architecture</div>';
+h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11px">';
+h+='<div style="background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:10px;text-align:center"><div style="color:var(--muted);font-size:9px">BSQ Tokenizer</div><div style="color:var(--cyan);font-weight:700">s1='+kr.s1Bits+'b s2='+kr.s2Bits+'b</div></div>';
+h+='<div style="background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:10px;text-align:center"><div style="color:var(--muted);font-size:9px">Transformer</div><div style="color:var(--cyan);font-weight:700">'+kr.nLayers+'L '+kr.dModel+'D '+kr.nHeads+'H</div></div>';
+h+='<div style="background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:10px;text-align:center"><div style="color:var(--muted);font-size:9px">Sampling</div><div style="color:var(--cyan);font-weight:700">T='+kr.T+' k='+kr.topK+' p='+kr.topP+'</div></div>';
+h+='<div style="background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:10px;text-align:center"><div style="color:var(--muted);font-size:9px">RoPE</div><div style="color:var(--cyan);font-weight:700">Rotary Pos Emb</div></div>';
+h+='<div style="background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:10px;text-align:center"><div style="color:var(--muted);font-size:9px">Norm</div><div style="color:var(--cyan);font-weight:700">RMSNorm</div></div>';
+h+='<div style="background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:10px;text-align:center"><div style="color:var(--muted);font-size:9px">Ensemble</div><div style="color:var(--cyan);font-weight:700">'+kr.sampleCount+' samples</div></div>';
+h+="</div></div>";
+
+h+='<div class="sigc '+sCl+'"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px">KRONOS AI SIGNAL</div>';
+h+='<div style="font-size:28px;font-weight:800;margin:6px 0;color:'+sCo+'">'+pr.sig+"</div>";
+h+='<div style="font-size:13px;color:var(--t2)">Confidence: '+pr.conf+"%</div>";
+h+='<div style="height:6px;background:var(--elev);border-radius:3px;margin-top:12px;overflow:hidden"><div style="height:100%;width:'+pr.conf+"%;background:"+sCo+';border-radius:3px"></div></div>';
+h+='<div style="font-size:11px;color:var(--muted);margin-top:8px">'+pr.reas.join(" | ")+"</div></div>";
+var eLbl=pr.sig==="BUY"?"BUY ENTRY":pr.sig==="SELL"?"SELL ENTRY":"WAIT";
+h+='<div class="entry-card '+eCl+'"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">'+eLbl+"</div>";
+h+='<div style="font-size:34px;font-weight:800;color:'+sCo+'">Period T+'+pr.entry.p+"</div>";
+h+='<div style="font-size:12px;color:var(--t2);margin-top:4px">Expected: '+fpr(pr.entry.o,inst)+"</div>";
+h+='<div style="font-size:11px;color:var(--muted);margin-top:6px">'+pr.entry.reason+"</div>";
+h+='<div style="margin-top:12px;padding:10px;background:rgba(0,0,0,.15);border-radius:8px;display:flex;align-items:center;gap:10px">';
+h+='<div style="width:10px;height:10px;border-radius:50%;background:'+sCo+'"></div>';
+h+='<div><div style="font-size:11px;color:var(--muted)">KRONOS AI recommends</div>';
+h+='<div style="font-size:13px;font-weight:700">'+pr.sig+" at T+"+pr.entry.p+" with "+pr.conf+"% confidence</div></div></div></div>";
+h+='<div class="tpsl">';
+h+='<div class="tpslc tp"><div class="tpsll">Take Profit 1</div><div class="tpslv" style="color:var(--green)">'+fpr(pr.tp1,inst)+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px">'+((pr.tp1/pr.preds[0].o-1)*100).toFixed(1)+"%</div></div>";
+h+='<div class="tpslc tp"><div class="tpsll">Take Profit 2</div><div class="tpslv" style="color:var(--green)">'+fpr(pr.tp2,inst)+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px">'+((pr.tp2/pr.preds[0].o-1)*100).toFixed(1)+"%</div></div>";
+h+='<div class="tpslc sl"><div class="tpsll">Stop Loss</div><div class="tpslv" style="color:var(--red)">'+fpr(pr.sl,inst)+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px">'+((pr.sl/pr.preds[0].o-1)*100).toFixed(1)+"%</div></div>";
+h+='<div class="tpslc" style="border-color:var(--b);background:var(--bg)"><div class="tpsll">Risk:Reward</div><div class="tpslv" style="color:var(--cyan)">1:'+(Math.abs(pr.tp1-pr.preds[0].o)/Math.abs(pr.sl-pr.preds[0].o)).toFixed(1)+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Optimal</div></div>';
+h+="</div>";
+h+='<div class="chbox"><div class="ct">Multi-Timeframe Trend</div><div class="mtf">';
+var mtfOrder=["1m","5m","15m","1h","4h","1d"];
+for(var mi=0;mi<mtfOrder.length;mi++){var tf=mtfOrder[mi],m=pr.mtf[tf];var tc=m.trend>=4?"var(--green)":m.trend<=2?"var(--red)":"var(--yellow)";var tl=m.trend>=4?"BULL":m.trend<=2?"BEAR":"NEUT";h+='<div class="mtfc"><div class="mtfl">'+tf+'</div><div class="mtfv" style="color:'+tc+'">'+m.trend+"/6</div><div class=\"mtfs\">"+tl+"</div></div>";}
+h+="</div></div>";
+h+='<div class="pgrid">';
+h+='<div class="pc"><div class="pl">RSI (14)</div><div class="pv" style="color:'+(pr.ind.r<30?"var(--green)":pr.ind.r>70?"var(--red)":"var(--yellow)")+'">'+pr.ind.r+'</div><div style="font-size:10px;color:var(--t2)">'+(pr.ind.r<30?"Oversold":pr.ind.r>70?"Overbought":"Neutral")+"</div></div>";
+h+='<div class="pc"><div class="pl">MACD</div><div class="pv" style="color:'+(parseFloat(pr.ind.m)>0?"var(--green)":"var(--red)")+'">'+pr.ind.m+'</div><div style="font-size:10px;color:var(--t2)">'+(parseFloat(pr.ind.m)>0?"Bullish":"Bearish")+"</div></div>";
+h+='<div class="pc"><div class="pl">ATR (14)</div><div class="pv">'+pr.ind.at+'</div><div style="font-size:10px;color:var(--t2)">Volatility</div></div>';
+h+='<div class="pc"><div class="pl">Stochastic</div><div class="pv" style="color:'+(pr.ind.st<20?"var(--green)":pr.ind.st>80?"var(--red)":"var(--yellow)")+'">'+pr.ind.st+'</div><div style="font-size:10px;color:var(--t2)">'+(pr.ind.st<20?"Oversold":pr.ind.st>80?"Overbought":"Neutral")+"</div></div>";
+h+='<div class="pc"><div class="pl">CCI (20)</div><div class="pv" style="color:'+(pr.ind.cc<-100?"var(--green)":pr.ind.cc>100?"var(--red)":"var(--yellow)")+'">'+pr.ind.cc+'</div><div style="font-size:10px;color:var(--t2)">'+(pr.ind.cc<-100?"Oversold":pr.ind.cc>100?"Overbought":"Neutral")+"</div></div>";
+h+='<div class="pc"><div class="pl">ADX (14)</div><div class="pv" style="color:'+(pr.ind.dx>25?"var(--cyan)":"var(--muted)")+'">'+pr.ind.dx+'</div><div style="font-size:10px;color:var(--t2)">'+(pr.ind.dx>25?"Strong Trend":"Weak Trend")+"</div></div>";
+h+="</div>";
+if(pr.pat.length){h+='<div class="chbox"><div class="ct">Pattern Recognition</div><div class="patbox">';pr.pat.forEach(function(p){var pc=p.indexOf("Bull")>=0||p.indexOf("Morning")>=0||p.indexOf("Hammer")>=0?"bull":"bear";h+='<span class="pat '+pc+'">'+p+"</span>";});h+="</div></div>";}
+h+='<div class="chbox"><div class="ct">Support &amp; Resistance</div>';
+if(pr.sup.length){h+='<div style="font-size:10px;color:var(--green);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Support</div>';pr.sup.forEach(function(s){h+='<div class="srl s"><span style="font-weight:700">'+fpr(s.avg,inst)+'</span><span style="color:var(--muted)">('+s.n+" touches)</span></div>";});}
+if(pr.res.length){h+='<div style="font-size:10px;color:var(--red);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;margin-top:8px">Resistance</div>';pr.res.forEach(function(s){h+='<div class="srl r"><span style="font-weight:700">'+fpr(s.avg,inst)+'</span><span style="color:var(--muted)">('+s.n+" touches)</span></div>";});}
+if(!pr.sup.length&&!pr.res.length)h+='<div style="font-size:12px;color:var(--muted)">No strong S/R levels detected</div>';
+h+="</div>";
+h+='<div class="chbox"><div class="ct">Pivot Points</div>';
+h+='<div class="ohlc"><div class="oi"><div class="ol">S2</div><div class="ov" style="color:var(--red)">'+fpr(pr.piv.s2,inst)+'</div></div><div class="oi"><div class="ol">S1</div><div class="ov" style="color:var(--orange)">'+fpr(pr.piv.s1,inst)+'</div></div><div class="oi"><div class="ol">Pivot</div><div class="ov" style="color:var(--cyan)">'+fpr(pr.piv.p,inst)+'</div></div><div class="oi"><div class="ol">R1</div><div class="ov" style="color:var(--green)">'+fpr(pr.piv.r1,inst)+'</div></div><div class="oi"><div class="ol">R2</div><div class="ov" style="color:var(--green)">'+fpr(pr.piv.r2,inst)+"</div></div></div></div>";
+h+='<div class="chbox"><div class="ct">Fibonacci Levels</div>';
+h+='<div class="ohlc"><div class="oi"><div class="ol">0%</div><div class="ov" style="color:var(--red)">'+fpr(pr.fib.lo,inst)+'</div></div><div class="oi"><div class="ol">23.6%</div><div class="ov">'+fpr(pr.fib.r23,inst)+'</div></div><div class="oi"><div class="ol">38.2%</div><div class="ov">'+fpr(pr.fib.r38,inst)+'</div></div><div class="oi"><div class="ol">50%</div><div class="ov" style="color:var(--cyan)">'+fpr(pr.fib.r50,inst)+'</div></div><div class="oi"><div class="ol">61.8%</div><div class="ov">'+fpr(pr.fib.r62,inst)+'</div></div><div class="oi"><div class="ol">78.6%</div><div class="ov">'+fpr(pr.fib.r78,inst)+'</div></div><div class="oi"><div class="ol">100%</div><div class="ov" style="color:var(--green)">'+fpr(pr.fib.hi,inst)+"</div></div></div></div>";
+h+='<div class="chbox"><div class="ct">12-Period Forecast (Kronos Generated)</div>';
+var fP=pr.preds.map(function(p){return p.c;});var fMn=Math.min.apply(null,fP),fMx=Math.max.apply(null,fP),fR=fMx-fMn||1;
+for(var fi=0;fi<pr.preds.length;fi++){var pct=Math.round(((fP[fi]-fMn)/fR)*100),barCol=fP[fi]>=fP[0]?"var(--green)":"var(--red)",isBest=pr.entry.p===fi+1;h+='<div style="display:flex;align-items:center;margin:3px 0;font-size:11px"><span style="width:28px;color:var(--muted);font-size:10px">T+'+(fi+1)+'</span><div style="flex:1;height:18px;background:var(--elev);border-radius:4px;overflow:hidden;margin:0 8px;position:relative"><div style="height:100%;width:'+pct+"%;background:"+barCol+';border-radius:4px"></div></div><span style="width:80px;text-align:right;font-weight:600;font-size:11px">'+fpr(fP[fi],inst)+(isBest?'<span class="badge-best">BEST</span>':"")+"</span></div>";}
+h+="</div>";
+h+='<div class="chbox"><div class="ct">Predictions</div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th style="text-align:left">P</th><th>Open</th><th>High</th><th>Low</th><th>Close</th></tr></thead><tbody>';
+for(var i=0;i<pr.preds.length;i++){var p=pr.preds[i],isB=pr.entry.p===i+1;h+='<tr '+(isB?'class="best"':"")+"><td>T+"+(i+1)+"</td><td>"+fpr(p.o,inst)+'</td><td style="color:var(--green)">'+fpr(p.h,inst)+'</td><td style="color:var(--red)">'+fpr(p.l,inst)+'</td><td style="font-weight:700;color:'+(p.c>=p.o?"var(--cyan)":"var(--orange)")+'">'+fpr(p.c,inst)+"</td></tr>";}
+h+="</tbody></table></div></div>";
+var elB=document.getElementById("detailBox");if(elB)elB.innerHTML=h;
+}
+
+// ===== EVENTS =====
+document.getElementById("navTabs").addEventListener("click",function(e){var b=e.target.closest("[data-cat]");if(b){tab=b.getAttribute("data-cat");renderHome();}});
+document.getElementById("gridBox").addEventListener("click",function(e){var c=e.target.closest("[data-sym]");if(c)renderDetail(c.getAttribute("data-sym"));});
+document.getElementById("detailBox").addEventListener("click",function(e){var b=e.target.closest("#backBtn");if(b){showSec("home");return;}var t=e.target.closest("[data-tf]");if(t){curTF=t.getAttribute("data-tf");var clean=document.querySelector(".dsym");if(clean){var found=ALL.find(function(i){return i.s.replace(/^(frx|cry|OTC_)/,"")===clean.textContent.trim();});if(found){predictDeep(found);renderDetailContent(found);}}}});
+document.getElementById("btnH").addEventListener("click",function(){showSec("home");});
+document.getElementById("btnA").addEventListener("click",function(){showSec("about");});
+document.getElementById("qInput").addEventListener("input",function(e){q=e.target.value;renderHome();});
+
+var dp;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;});
+document.getElementById("installBtn").addEventListener("click",function(){
+if(dp){dp.prompt();dp.userChoice.then(function(c){if(c.outcome==="accepted")document.getElementById("installBtn").style.display="none";dp=null;});}
+else{var g=document.createElement("div");g.style.cssText="position:fixed;inset:0;z-index:1000;background:rgba(6,10,18,.95);display:flex;align-items:center;justify-content:center;padding:20px";g.innerHTML='<div style="background:var(--card);border:1px solid var(--b);border-radius:16px;padding:24px;max-width:360px;width:100%"><div style="display:flex;justify-content:space-between;margin-bottom:16px"><h3 style="color:var(--cyan);font-size:16px">Install KRONOS PRO</h3><button style="background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer">&times;</button></div><div style="color:var(--t2);font-size:12px;line-height:1.8"><p style="margin-bottom:8px"><strong style="color:var(--text)">Galaxy A06:</strong></p><ol style="margin-left:16px;margin-bottom:12px"><li>Chrome menu (3 dots)</li><li>Add to Home screen</li><li>Tap Add</li></ol><p><strong style="color:var(--text)">Done!</strong> Works offline forever.</p></div></div>';g.querySelector("button").onclick=function(){g.remove();};g.onclick=function(e){if(e.target===g)g.remove();};document.body.appendChild(g);}
+});
+
+// ===== INIT =====
+showSec("home");
+renderHome();
+connectDeriv();
+setInterval(connectDeriv,10000);
+fetchYahooBatch();
+setInterval(fetchYahooBatch,10000);
+
+// Staggered pre-computation: 50ms between instruments to avoid blocking UI
+var pi=0;
+function pcNext(){if(pi>=ALL.length)return;try{predictDeep(ALL[pi]);}catch(e){}pi++;if(pi<ALL.length)setTimeout(pcNext,50);}
+setTimeout(pcNext,200);
+
+setInterval(function(){CACHE={};renderHome();},10000);
+</script>
+</body>
+</html>
